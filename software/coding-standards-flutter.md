@@ -290,30 +290,36 @@ Choose stream cardinality deliberately: a single-subscription stream for a one-c
 (e.g. a service feeding one BLoC), a broadcast stream when several independent listeners must
 observe the same events.
 
-### RD27 - Subscribe with a documented private method, not a closure
+### RD27 - Subscribe with a documented method, not a closure
 
 This rule applies to every class and mixin except widgets and their `State` classes: managers,
 services and BLoCs included.
 
-Give a private method as a tear-off (its name without parentheses), never an anonymous function,
-to:
+Give a method of the class as a tear-off (its name without parentheses), never an anonymous function
+or a local function, to:
 
 - `Stream.listen`, for each of its `onData`, `onError` and `onDone` callbacks;
 - `addListener` of a `Listenable` (`ChangeNotifier`, `ValueNotifier`, ...).
 
-This private method:
+This method:
 
-- is named `_on<Event>`, where `<Event>` describes what the source signals, such as
+- is private and named `_on<Event>`, where `<Event>` describes what the source signals, such as
   `_onCatalogUpdated` or `_onConnectionLost`;
 - has a `///` doc comment stating what the class does when the source signals (RD16);
 - returns `Future<void>` when it is `async` (RD13).
 
 Remove a listener by giving the same tear-off to `removeListener`.
 
-One exception: when the method needs a value the source does not pass, such as a loop variable,
-give an arrow function whose only expression is the call to the private method, with the received
-parameters and the captured value as arguments. To remove a listener added this way, store the
-arrow function in a field and give that field to `removeListener`.
+Two exceptions:
+
+- When derived classes are meant to react to the event, the method is annotated `@protected` and
+  named `on<Event>` instead. Its doc comment states that derived classes can override it. It is
+  annotated `@mustCallSuper`, directly or through the method it overrides, when its body isn't
+  empty.
+- When the method needs a value the source does not pass, such as a loop variable, give an arrow
+  function whose only expression is the call to the method, with the received parameters and the
+  captured value as arguments. To remove a listener added this way, store the arrow function in a
+  field and give that field to `removeListener`.
 
 ```dart
 // Avoid
