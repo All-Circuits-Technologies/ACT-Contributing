@@ -74,8 +74,8 @@ Inside a class, mixin, enum or extension, declare members in this order, skippin
 10. the methods releasing the object's resources: `close`, `dispose`, `disposeLifeCycle`
 
 In the groups 1 to 5, 7 and 8, declare the public members first, then the protected ones, then the
-private ones. A member is protected when it carries the `@protected` annotation itself, even if it
-overrides a protected member.
+private ones. A member is protected only when it is annotated `@protected` itself: an override
+doesn't inherit the annotation.
 
 Any other overridden member takes the place of its kind: `build`, `initLifeCycle` and `toString`
 are public methods. `props` and the release methods stay at the end, in this order, even when
