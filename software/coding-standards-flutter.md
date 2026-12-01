@@ -57,6 +57,10 @@ Three exceptions:
 - A `sealed` class and all its subclasses share one file.
 - A manager's builder stays in the manager's file (RFL16).
 
+Splitting types never makes their private members public. When they use each other's private
+members, make one type an `abstract interface class`, implemented by a private class in the file of
+the other; when that isn't possible, annotate the members `@internal`.
+
 ### RD23 - Order class members by kind
 
 Inside a class, mixin, enum or extension, declare members in this order, skipping absent groups:
