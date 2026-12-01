@@ -342,6 +342,48 @@ void _onStatusChanged(DeviceStatus status) { /* ... */ }
 Future<void> _onDeviceValue(String deviceId, double value) async { /* ... */ }
 ```
 
+### RD28 - Release resources in `disposeLifeCycle`
+
+This rule applies to every class and mixin whose objects own resources to release: a
+`StreamSubscription`, a `StreamController`, a `Timer`, a native handle, or an object which has a
+release method itself. An object owns the resources it creates or opens.
+
+Such a class:
+
+- uses `MixinWithLifeCycleDispose` (`act_foundation`), or extends `AbsWithLifeCycle`
+  (`act_dart_life_cycle`) when its objects are also initialized asynchronously;
+- releases its resources in `disposeLifeCycle`, and calls `super.disposeLifeCycle()` last.
+
+Such a mixin is declared `on MixinWithLifeCycleDispose` and overrides `disposeLifeCycle` the same
+way.
+
+Two exceptions:
+
+- A method imposed by a framework or an external library keeps its name, such as `State.dispose` or
+  `Bloc.close`.
+- A method which does not end the life of the object keeps its own name, such as closing a
+  connection which can be opened again.
+
+```dart
+// Avoid
+class DeviceObserver {
+  final StreamSubscription<DeviceStatus> _statusSub;
+
+  Future<void> closeObserver() => _statusSub.cancel();
+}
+
+// Prefer
+class DeviceObserver with MixinWithLifeCycleDispose {
+  final StreamSubscription<DeviceStatus> _statusSub;
+
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _statusSub.cancel();
+    return super.disposeLifeCycle();
+  }
+}
+```
+
 ## Documentation and generated code
 
 ### RD16 - Document every class and member, private ones included
