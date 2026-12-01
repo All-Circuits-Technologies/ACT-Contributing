@@ -61,18 +61,21 @@ Three exceptions:
 
 Inside a class, mixin, enum or extension, declare members in this order, skipping absent groups:
 
-1. public `static const` fields
-2. private `static const` fields
-3. other static fields (`static final`, `static`), public then private
-4. instance fields, public then private
-5. getters and setters, public then private
-6. constructors: the unnamed one first, then the named ones, then the `factory` ones
-7. public methods
-8. private methods
-9. public static methods
-10. private static methods
-11. the `props` getter of an `Equatable`
-12. the methods releasing the object's resources: `close`, `dispose`, `disposeLifeCycle`
+1. `static const` fields
+2. other static fields (`static final`, `static`)
+3. static getters and setters
+4. instance fields
+5. instance getters and setters
+6. constructors: the unnamed one first, `factory` or not, then the named ones, then the named
+   `factory` ones
+7. instance methods
+8. static methods
+9. the `props` getter of an `Equatable`
+10. the methods releasing the object's resources: `close`, `dispose`, `disposeLifeCycle`
+
+In the groups 1 to 5, 7 and 8, declare the public members first, then the protected ones, then the
+private ones. A member is protected when it carries the `@protected` annotation itself, even if it
+overrides a protected member.
 
 Any other overridden member takes the place of its kind: `build`, `initLifeCycle` and `toString`
 are public methods. `props` and the release methods stay at the end, in this order, even when
