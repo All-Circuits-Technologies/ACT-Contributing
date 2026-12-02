@@ -208,6 +208,13 @@ if (defaultProductIdResult.isError) {
 }
 ```
 
+### RD29 - Hold the loading and the outcome of an operation in an `AsyncCallStatus`
+
+When a state or a model holds whether an asynchronous operation is running together with its
+outcome (a value, a failure flag, an error status), it holds them in one field typed with
+`AsyncCallStatus` from `act_dart_result`, or with a typedef or a subclass of it, instead of separate
+fields.
+
 ### RD20 - Do not exit a `try` or `catch` block early
 
 In a `try` statement with a `catch` clause, neither the `try` nor the `catch` block contains a
