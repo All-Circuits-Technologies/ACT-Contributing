@@ -772,8 +772,7 @@ Dart/Flutter rules):
 ### RFL39 - Show a fatal error page via `UiFatalErrorManager`
 
 Register `UiFatalErrorManager` (from `act_global_manager`) with a page builder so `runActApp()`
-shows that page instead of crashing on a startup failure or an uncaught error. Register it right
-after the logger it depends on, so it also covers the managers that follow:
+shows that page instead of crashing on a startup failure or an uncaught error:
 
 ```dart
 registerManagerAsync<UiFatalErrorManager>(
