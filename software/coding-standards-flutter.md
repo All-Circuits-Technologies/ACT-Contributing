@@ -130,6 +130,11 @@ This rule overrides Effective Dart's "DO initialize fields at their declaration 
 Declare the fields and the constructors of a class in its body, as RD23 and RD25 describe. Do not
 use primary constructors, which declare them in the class header.
 
+### RD30 - Annotate `@mustCallSuper` the overridable methods which must always run
+
+A method meant to be overridden, whose body must run in every derived class, is annotated
+`@mustCallSuper`, itself or through the method it overrides.
+
 ### RD5 - Keep `copyWith` parameters nullable, with a force flag for nullable fields
 
 In every immutable class with a `copyWith` (models and BLoC states), every `copyWith` parameter is
@@ -299,8 +304,7 @@ observe the same events.
 
 ### RD27 - Subscribe with a documented method, not a closure
 
-This rule applies to every class and mixin except widgets and their `State` classes: managers,
-services and BLoCs included.
+This rule applies to every class and mixin except widgets and their `State` classes.
 
 Give a method of the class as a tear-off (its name without parentheses), never an anonymous function
 or a local function, to:
@@ -312,17 +316,14 @@ This method:
 
 - is private and named `_on<Event>`, where `<Event>` describes what the source signals, such as
   `_onCatalogUpdated` or `_onConnectionLost`;
-- has a `///` doc comment stating what the class does when the source signals (RD16);
-- returns `Future<void>` when it is `async` (RD13).
+- has a doc comment stating what the class does when the source signals.
 
 Remove a listener by giving the same tear-off to `removeListener`.
 
 Two exceptions:
 
 - When derived classes are meant to react to the event, the method is annotated `@protected` and
-  named `on<Event>` instead. Its doc comment states that derived classes can override it. It is
-  annotated `@mustCallSuper`, directly or through the method it overrides, when its body isn't
-  empty.
+  named `on<Event>` instead. Its doc comment states that derived classes can override it.
 - When the method needs a value the source does not pass, such as a loop variable, give an arrow
   function whose only expression is the call to the method, with the received parameters and the
   captured value as arguments. To remove a listener added this way, store the arrow function in a
@@ -351,9 +352,8 @@ Future<void> _onDeviceValue(String deviceId, double value) async { /* ... */ }
 
 ### RD28 - Release resources in `disposeLifeCycle`
 
-This rule applies to every class and mixin whose objects own resources to release: a
-`StreamSubscription`, a `StreamController`, a `Timer`, a native handle, or an object which has a
-release method itself. An object owns the resources it creates or opens.
+This rule applies to every class and mixin whose objects own resources to release: a native handle
+or an object which has a release method. An object owns the resources it creates or opens.
 
 Such a class:
 
@@ -370,26 +370,6 @@ Two exceptions:
   `Bloc.close`.
 - A method which does not end the life of the object keeps its own name, such as closing a
   connection which can be opened again.
-
-```dart
-// Avoid
-class DeviceObserver {
-  final StreamSubscription<DeviceStatus> _statusSub;
-
-  Future<void> closeObserver() => _statusSub.cancel();
-}
-
-// Prefer
-class DeviceObserver with MixinWithLifeCycleDispose {
-  final StreamSubscription<DeviceStatus> _statusSub;
-
-  @override
-  Future<void> disposeLifeCycle() async {
-    await _statusSub.cancel();
-    return super.disposeLifeCycle();
-  }
-}
-```
 
 ## Documentation and generated code
 
@@ -583,9 +563,8 @@ work in the constructor. Re-`add(const AsyncInitEvent())` to retry initializatio
 ### RFL12 - Bridge external streams into `add(event)`
 
 To bridge an external stream (a service or manager) into a BLoC, subscribe inside
-`registerMixinEvents()` with a private method (RD27), which translates each emission into
-`add(SomeEvent(...))` - never mutate state directly from the listener callback. Track the
-subscription and cancel it in `disposeLifeCycle`/`close`:
+`registerMixinEvents()` (RD27) with a method which translates each emission into
+`add(SomeEvent(...))` - never mutate state directly from the listener callback:
 
 ```dart
 @override
