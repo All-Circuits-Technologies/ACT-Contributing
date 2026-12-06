@@ -794,6 +794,14 @@ Each class that logs owns one `LogsHelper`, built from a `static const _loggerCa
 Build a logger hierarchy with `createSubLogger(subCategory: ...)` when a manager hands a sub-logger
 to an owned service, instead of giving every service a flat top-level logger.
 
+A class with a life cycle creates its `LogsHelper` in `initLifeCycle`, unless it may log before
+being initialized; another class creates it in its constructor. Create it on first use only in an
+abstract class an application may use before the logger manager is initialized.
+
+A static method which takes an optional logger resolves it through a private
+`static MixinActLogger _resolveLogger(MixinActLogger? logger)` of its class, which falls back on a
+`LogsHelper` of the class.
+
 ### RFL27 - Respect log level intent
 
 Respect log level intent: `d` for development-only detail, `i` for normal lifecycle events, `w`
