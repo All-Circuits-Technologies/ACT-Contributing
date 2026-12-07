@@ -791,8 +791,8 @@ config manager.
 ### RFL26 - One `LogsHelper` per class, built into a hierarchy
 
 Each class that logs owns one `LogsHelper`, built from a `static const _loggerCategory` constant.
-Build a logger hierarchy with `createASubLogsHelper(...)` when a manager hands a sub-logger to an
-owned service, instead of giving every service a flat top-level logger.
+Build a logger hierarchy with `createSubLogger(subCategory: ...)` when a manager hands a sub-logger
+to an owned service, instead of giving every service a flat top-level logger.
 
 ### RFL27 - Respect log level intent
 
