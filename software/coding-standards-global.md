@@ -97,6 +97,14 @@ Code reaches a stable branch (`master`, `main`, `stable`) only through peer code
 A proof-of-concept project, one not meant for production, may skip the review; its code still goes
 through development branches ([RG8](#rg8---work-in-development-branches)).
 
+### RG31 - Keep pull requests small
+
+A pull or merge request aims at about 500 to 600 added lines, about 1000 at most. Tests count;
+generated files (lock files, generated code, generated translations) do not.
+
+When a change cannot go below about 1000 added lines, agree on its size with the reviewer before
+opening the pull or merge request.
+
 ## Building and delivery
 
 ### RG9 - Keep the code building
