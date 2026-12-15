@@ -229,7 +229,8 @@ In a `try` statement with a `catch` clause, neither the `try` nor the `catch` bl
 ```dart
 // Avoid
 try {
-  return ResultWithStatus.ok(await sdk.fetch());
+  final data = await sdk.fetch();
+  return ResultWithStatus.ok(data);
 } catch (e) {
   _logsHelper.e("Fetch failed: $e");
   return const ResultWithStatus(status: CatalogErrorCode.sdkError);
@@ -238,7 +239,8 @@ try {
 // Prefer
 ResultWithStatus<CatalogErrorCode, Data> result;
 try {
-  result = ResultWithStatus.ok(await sdk.fetch());
+  final data = await sdk.fetch();
+  result = ResultWithStatus.ok(data);
 } catch (e) {
   _logsHelper.e("Fetch failed: $e");
   result = const ResultWithStatus(status: CatalogErrorCode.sdkError);
@@ -273,6 +275,27 @@ void loadData() async { await repo.fetch(); }
 
 // Prefer
 Future<void> loadData() async { await repo.fetch(); }
+```
+
+### RD31 - Store the result of an `await` in a final variable
+
+Use an `await` expression only as a statement of its own, or as the whole value assigned to a
+variable or returned. To use its result anywhere else (a condition, an operand, an argument, a
+member access), first store it in a `final` local variable. When the `await` follows `&&`, `||` or
+`??`, split the expression so that the `await` still runs only when the left side does not decide
+the result.
+
+```dart
+// Avoid
+if (await _deviceManager.isConnected()) { /* ... */ }
+return ResultWithStatus.ok(await sdk.fetch());
+
+// Prefer
+final isConnected = await _deviceManager.isConnected();
+if (isConnected) { /* ... */ }
+
+final data = await sdk.fetch();
+return ResultWithStatus.ok(data);
 ```
 
 ### RD21 - Return a `Future` from overridable value-providing methods
